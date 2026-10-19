@@ -171,7 +171,7 @@ export default async function BlogList({
                           <span
                             className={`block rounded-full ${
                               isLatest
-                                ? "h-3 w-3 bg-primary shadow-[0_0_0_4px_rgba(59,130,246,0.18)]"
+                                ? "h-3 w-3 bg-primary shadow-[0_0_0_4px_rgba(255,255,255,0.18)]"
                                 : "h-2 w-2 bg-base-300"
                             }`}
                           />
@@ -224,7 +224,7 @@ export default async function BlogList({
                     <span>{authorLabel}</span>
                   </span>
                 }
-                className="border-black text-black"
+                className="border-base-content/60 text-base-content"
                 color="neutral"
               />
             ) : null;

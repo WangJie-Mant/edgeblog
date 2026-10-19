@@ -1,8 +1,6 @@
-import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import React from "react";
-import Navbar from "./components/Navbar/Navbar";
+import SiteTitleLink from "./components/SiteTitleLink/SiteTitleLink";
 import Footer from "./components/Footer/Footer";
 import { AuthProvider } from "./components/auth/AuthProvider";
 import { TutorialProvider } from "./components/TutorialEngine/TutorialContext";
@@ -54,15 +52,18 @@ export default async function RootLayout({
     initialUser = await loadServerUser(token);
   }
   return (
-    <html lang="zh-cn" data-theme="corporate">
+    <html lang="zh-cn" data-theme="dark">
       <body>
         <AuthProvider initialUser={initialUser} initialToken={token}>
           <TutorialProvider>
             <TutorialEngine />
-            <Navbar>
+            <div className="flex min-h-screen flex-col">
+              <header className="site-title-header">
+                <SiteTitleLink />
+              </header>
               <main className="flex-1">{children}</main>
               <Footer />
-            </Navbar>
+            </div>
           </TutorialProvider>
         </AuthProvider>
       </body>

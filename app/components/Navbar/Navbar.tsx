@@ -8,7 +8,7 @@ const TOGGLE_ID = "drawer-sidebar";
 
 function NavBarContent() {
   return (
-    <div className="navbar bg-base-100 shadow-sm relative z-50">
+    <div className="site-navbar navbar bg-base-100 relative z-50 border-b border-base-300">
       <div className="navbar-start gap-2">
         <label
           htmlFor={TOGGLE_ID}

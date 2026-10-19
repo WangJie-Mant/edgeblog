@@ -55,15 +55,15 @@ export default function TutorialModal({
 
   return (
     <div className="fixed inset-0 z-50">
-      <div className="absolute inset-0 bg-slate-950/45 backdrop-blur-md" />
+      <div className="absolute inset-0 bg-black/70 backdrop-blur-md" />
       <div className="relative flex h-full items-center justify-center px-4 py-10">
-        <div className="w-full max-w-2xl rounded-2xl border border-white/10 bg-white/90 shadow-2xl shadow-slate-900/20">
-          <div className="flex items-center justify-between border-b border-slate-200/80 px-6 py-4">
-            <div className="text-xs uppercase tracking-[0.2em] text-slate-500">
+        <div className="w-full max-w-2xl rounded-2xl border border-white/35 bg-base-100 text-base-content shadow-2xl shadow-black/40">
+          <div className="flex items-center justify-between border-b border-white/25 px-6 py-4">
+            <div className="text-xs uppercase tracking-[0.2em] text-base-content/60">
               {tutorial.key}
             </div>
             <button
-              className="rounded-full border border-slate-200 px-3 py-1 text-xs font-semibold text-slate-600 transition hover:bg-slate-100"
+              className="rounded-full border border-white/50 px-3 py-1 text-xs font-semibold text-white transition hover:bg-white/10"
               onClick={onClose}
               type="button"
             >
@@ -72,16 +72,16 @@ export default function TutorialModal({
           </div>
 
           <div className="px-6 py-6">
-            <div className="text-2xl font-semibold text-slate-900">
+            <div className="text-2xl font-semibold text-white">
               {step.title}({stepIndex + 1}/{steps.length})
             </div>
             {step.subtitle ? (
-              <div className="mt-2 text-sm text-slate-500">{step.subtitle}</div>
+              <div className="mt-2 text-sm text-base-content/60">{step.subtitle}</div>
             ) : null}
-            <div className="mt-4 text-base leading-relaxed text-slate-700">
+            <div className="mt-4 text-base leading-relaxed text-base-content">
               {step.contentHtml ? (
                 <div
-                  className="prose prose-slate max-w-none"
+                  className="prose max-w-none"
                   dangerouslySetInnerHTML={{ __html: step.contentHtml }}
                 />
               ) : (
@@ -89,7 +89,7 @@ export default function TutorialModal({
               )}
             </div>
             {step.image ? (
-              <div className="mt-5 overflow-hidden rounded-xl border border-slate-200">
+              <div className="mt-5 overflow-hidden rounded-xl border border-white/25">
                 <img
                   src={step.image}
                   alt={step.imageAlt || step.title}
@@ -100,10 +100,10 @@ export default function TutorialModal({
             ) : null}
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-slate-200/80 px-6 py-4">
+          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-white/25 px-6 py-4">
             <div className="flex items-center gap-3">
               <button
-                className="rounded-full border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50"
+                className="rounded-full border border-white/50 px-4 py-2 text-sm font-semibold text-white transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-50"
                 onClick={onPrev}
                 type="button"
                 disabled={isFirst}
@@ -111,7 +111,7 @@ export default function TutorialModal({
                 Previous
               </button>
               <button
-                className="rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-slate-900/30 transition hover:bg-slate-800"
+                className="rounded-full border border-white bg-white px-4 py-2 text-sm font-semibold text-black transition hover:bg-white/85"
                 onClick={isLast ? onFinish : onNext}
                 type="button"
               >
@@ -129,8 +129,8 @@ export default function TutorialModal({
                     onClick={() => onGoTo(index)}
                     className={`h-2.5 w-2.5 rounded-full transition ${
                       active
-                        ? "bg-amber-400 shadow-[0_0_12px_rgba(251,191,36,0.8)]"
-                        : "bg-slate-300"
+                        ? "bg-white shadow-[0_0_12px_rgba(255,255,255,0.45)]"
+                        : "bg-base-300"
                     }`}
                   />
                 );

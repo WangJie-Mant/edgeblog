@@ -1,103 +1,152 @@
 "use client";
 
-import { motion } from "framer-motion";
-import Image from "next/image";
-import { useState } from "react";
+import Link from "next/link";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import EntranceCanvas from "../Entrance/EntranceCanvas";
 
-import TextRotate from "../TextRotate/TextRotate";
+const SKIP_ANIMATION_KEY = "n4.skipOpeningAnimation";
+const RETURN_HOME_KEY = "n4.returnHome";
+const SKIP_ANIMATION_EVENT = "n4:skip-opening-animation";
+let sessionSkipAnimation = false;
+let homeMountedInDocument = false;
 
-export default function Hero() {
-  const [imageDone, setImageDone] = useState(false);
+function subscribeToSkipAnimation(notify: () => void) {
+  window.addEventListener("storage", notify);
+  window.addEventListener(SKIP_ANIMATION_EVENT, notify);
+  return () => {
+    window.removeEventListener("storage", notify);
+    window.removeEventListener(SKIP_ANIMATION_EVENT, notify);
+  };
+}
+
+function readSkipAnimation() {
+  try {
+    return window.localStorage.getItem(SKIP_ANIMATION_KEY) === "true";
+  } catch {
+    return sessionSkipAnimation;
+  }
+}
+
+function readServerSkipAnimation(): null {
+  return null;
+}
+
+const links = [
+  { label: "博客", href: "/blog" },
+  { label: "介绍", href: "/about" },
+  { label: "留言板", href: "/commentboard" },
+  { label: "建设历史", href: "/gitversions" },
+];
+
+function isReturningHome() {
+  const navigation = performance.getEntriesByType("navigation")[0] as
+    | PerformanceNavigationTiming
+    | undefined;
+  const initialPath = navigation ? new URL(navigation.name).pathname : window.location.pathname;
+  let clickedHomeLink = false;
+  try {
+    clickedHomeLink = window.sessionStorage.getItem(RETURN_HOME_KEY) === "true";
+  } catch {
+    // Navigation still works if session storage is unavailable.
+  }
+  return clickedHomeLink || homeMountedInDocument || initialPath !== window.location.pathname;
+}
+
+function HeroContent({ skipAnimation }: { skipAnimation: boolean }) {
+  const [homeReady, setHomeReady] = useState(false);
+  const [{ skipOpeningThisVisit, returningHome }] = useState(() => {
+    const returning = isReturningHome();
+    return { skipOpeningThisVisit: skipAnimation || returning, returningHome: returning };
+  });
+  const revealHome = useCallback(() => setHomeReady(true), []);
+  const showHome = homeReady || skipOpeningThisVisit === true;
+
+  useEffect(() => {
+    homeMountedInDocument = true;
+    try {
+      window.sessionStorage.removeItem(RETURN_HOME_KEY);
+    } catch {
+      // Private browsing may block session storage.
+    }
+
+    try {
+      const savedPreference = window.localStorage.getItem(SKIP_ANIMATION_KEY);
+      if (!returningHome || savedPreference === null) {
+        window.localStorage.setItem(SKIP_ANIMATION_KEY, "true");
+        sessionSkipAnimation = true;
+        window.dispatchEvent(new Event(SKIP_ANIMATION_EVENT));
+      }
+    } catch {
+      if (!returningHome) {
+        sessionSkipAnimation = true;
+        window.dispatchEvent(new Event(SKIP_ANIMATION_EVENT));
+      }
+    }
+  }, [returningHome]);
+
+  const toggleSkipAnimation = () => {
+    const next = !skipAnimation;
+    sessionSkipAnimation = next;
+    try {
+      window.localStorage.setItem(SKIP_ANIMATION_KEY, String(next));
+    } catch {
+      // Private browsing may block persistent storage.
+    }
+    window.dispatchEvent(new Event(SKIP_ANIMATION_EVENT));
+  };
 
   return (
-    <section className="relative h-screen overflow-hidden">
-      <motion.div
-        initial={{ opacity: 0, scale: 10.5 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 1 }}
-        onAnimationComplete={() => setImageDone(true)}
-        className="absolute inset-0"
+    <>
+      <EntranceCanvas onHomeReady={revealHome} skipAnimation={skipOpeningThisVisit} />
+      <button
+        type="button"
+        className={`weave-skip-switch${showHome ? " weave-skip-switch-visible" : ""}`}
+        role="switch"
+        aria-checked={skipAnimation === true}
+        aria-label="下次进入时跳过开场动画"
+        data-hint={skipAnimation ? "下次播放动画" : "下次跳过动画"}
+        disabled={!showHome}
+        aria-hidden={!showHome}
+        tabIndex={showHome ? 0 : -1}
+        onClick={toggleSkipAnimation}
       >
-        <Image
-          src="/hero-background.jpeg"
-          alt="hero"
-          fill
-          className="object-cover"
-          priority
-        />
-      </motion.div>
-
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: imageDone ? 0.55 : 0 }}
-        transition={{ duration: 0.6, ease: "easeOut" }}
-        className="absolute inset-0 bg-black"
-      />
-
-      <motion.div
-        initial="hidden"
-        animate={imageDone ? "show" : "hidden"}
-        variants={{
-          hidden: {},
-          show: {
-            transition: { staggerChildren: 0.18, delayChildren: 0.2 },
-          },
-        }}
-        className="relative z-10 flex h-full flex-col items-center justify-center text-white"
+        {skipAnimation ? (
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="m7 4 12 8-12 8V4Z" />
+          </svg>
+        ) : (
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="m4 5 10 7-10 7V5Z" />
+            <path d="M18 5v14" />
+          </svg>
+        )}
+      </button>
+      <nav
+        className={`weave-home-links${showHome ? " weave-home-links-visible" : ""}`}
+        aria-label="首页导航"
+        aria-hidden={!showHome}
       >
-        <motion.div
-          variants={{
-            hidden: { opacity: 0, y: 20 },
-            show: { opacity: 1, y: 0 },
-          }}
-          className="text-center"
-        >
-          <TextRotate />
-        </motion.div>
+        {links.map(({ label, href }) => (
+          <Link href={href} key={href} tabIndex={showHome ? 0 : -1}>
+            {label}
+          </Link>
+        ))}
+      </nav>
+    </>
+  );
+}
 
-        <motion.div
-          variants={{
-            hidden: { opacity: 0, y: 20 },
-            show: { opacity: 1, y: 0 },
-          }}
-          className="mt-4 text-center text-lg text-white/90"
-        >
-          何物徒留名字？何物遍开幽谷？何物映自身于镜水？何物象征拯救世界的孤独牺牲？
-        </motion.div>
+export default function Hero() {
+  const skipAnimation = useSyncExternalStore(
+    subscribeToSkipAnimation,
+    readSkipAnimation,
+    readServerSkipAnimation,
+  );
 
-        <motion.div
-          variants={{
-            hidden: { opacity: 0, y: 20 },
-            show: { opacity: 1, y: 0 },
-          }}
-          className="mt-8 flex flex-wrap items-center justify-center gap-4"
-        >
-          <a
-            href="/blog"
-            className="rounded-full bg-white px-6 py-3 text-sm font-semibold text-black shadow-lg transition hover:scale-105"
-          >
-            博客
-          </a>
-          <a
-            href="/about"
-            className="rounded-full border border-white/60 px-6 py-3 text-sm font-semibold text-white/90 transition hover:bg-white/10"
-          >
-            介绍
-          </a>
-          <a
-            href="/commentboard"
-            className="rounded-full border border-white/60 px-6 py-3 text-sm font-semibold text-white/90 transition hover:bg-white/10"
-          >
-            留言板
-          </a>
-          <a
-            href="/register"
-            className="rounded-full border border-white/60 px-6 py-3 text-sm font-semibold text-white/90 transition hover:bg-white/10"
-          >
-            注册账号
-          </a>
-        </motion.div>
-      </motion.div>
+  return (
+    <section className="weave-home" aria-label="N4gasaki 首页">
+      <h1 className="sr-only">N4gasaki</h1>
+      {skipAnimation !== null && <HeroContent skipAnimation={skipAnimation} />}
     </section>
   );
 }

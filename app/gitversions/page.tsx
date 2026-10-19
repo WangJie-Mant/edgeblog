@@ -66,14 +66,14 @@ function formatMonthDay(date?: string) {
 function renderDiffBlock(code: string) {
   const lines = code.replace(/\n$/, "").split("\n");
   return (
-    <pre className="rounded-lg bg-neutral/90 p-4 text-sm leading-6">
+    <pre className="rounded-lg border border-base-300 bg-base-100 p-4 text-sm leading-6">
       <code className="block whitespace-pre-wrap font-mono">
         {lines.map((line, idx) => {
-          let cls = "text-base-200/80";
-          if (line.startsWith("+")) cls = "text-green-300";
-          else if (line.startsWith("-")) cls = "text-red-300";
-          else if (line.startsWith("@@")) cls = "text-yellow-300";
-          else if (line.startsWith("diff") || line.startsWith("index")) cls = "text-base-200/60";
+          let cls = "text-base-content/80";
+          if (line.startsWith("+")) cls = "text-base-content";
+          else if (line.startsWith("-")) cls = "text-base-content/55";
+          else if (line.startsWith("@@")) cls = "text-base-content/90";
+          else if (line.startsWith("diff") || line.startsWith("index")) cls = "text-base-content/50";
           return <span key={idx} className={"block " + cls}>{line || " "}</span>;
         })}
       </code>

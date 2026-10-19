@@ -2,8 +2,8 @@ import Image from "next/image";
 
 export default function Footer() {
   return (
-    <div>
-      <footer className="footer sm:footer-horizontal bg-white text-black border border-black items-center p-4">
+    <div className="site-footer">
+      <footer className="footer sm:footer-horizontal bg-base-100 text-base-content border-t border-base-300 items-center p-4">
         <aside className="grid-flow-col items-center">
           <Image src="/icons/logo.svg" alt="Logo" width={45} height={40} />
           <p>Copyright © {new Date().getFullYear()} - All right reserved</p>

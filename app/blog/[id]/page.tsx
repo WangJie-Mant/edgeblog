@@ -77,7 +77,7 @@ export default async function BlogDetailPage({
                       <span>{post.author}</span>
                     </span>
                   }
-                  className="border-black text-black"
+                  className="border-base-content/60 text-base-content"
                   color="neutral"
                 />
               ) : undefined

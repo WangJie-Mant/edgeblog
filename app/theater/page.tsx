@@ -17,7 +17,6 @@ type MovieItem = {
   id: string;
   title: string;
   filename: string;
-  cover: string;
   desc?: string;
 };
 
@@ -28,7 +27,6 @@ export default function TheaterPage() {
         id: "example",
         title: "示例影片 · 1080p",
         filename: "example.mp4",
-        cover: "/CarouselPhotos/1.jpg",
         desc: "测试用视频文件，默认 1920x1080",
       },
     ],
@@ -141,12 +139,8 @@ export default function TheaterPage() {
                 className="card bg-base-100 shadow hover:shadow-lg transition text-left"
                 onClick={() => setSelected(movie)}
               >
-                <figure className="w-full aspect-video overflow-hidden">
-                  <img
-                    src={movie.cover}
-                    alt={movie.title}
-                    className="w-full h-full object-cover"
-                  />
+                <figure className="flex w-full aspect-video items-center justify-center border-b border-base-300 bg-black" aria-hidden="true">
+                  <span className="flex size-20 items-center justify-center rounded-full border border-white/70 text-3xl text-white">▶</span>
                 </figure>
                 <div className="card-body">
                   <h2 className="card-title">{movie.title}</h2>
