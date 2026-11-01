@@ -22,7 +22,9 @@ export default function BlogOutline({ headings }: BlogOutlineProps) {
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
-        aria-label="Toggle outline"
+        aria-label="切换文章目录"
+        aria-expanded={open}
+        aria-controls="blog-outline"
         className="fixed left-4 bottom-6 z-40 h-11 w-11 rounded-full border border-base-300 bg-base-100 shadow-md flex items-center justify-center"
       >
         <span className="sr-only">Outline</span>
@@ -43,6 +45,8 @@ export default function BlogOutline({ headings }: BlogOutlineProps) {
       </button>
 
       <div
+        id="blog-outline"
+        hidden={!open}
         className={`fixed left-4 bottom-20 z-40 w-64 max-w-[70vw] transition-all duration-200 ${
           open
             ? "opacity-100 translate-y-0"

@@ -55,4 +55,9 @@ next-env.d.ts
 *.swo
 *~
 
+# Local documentation; keep Markdown used by the website versioned.
+*.md
+!content/**/*.md
+!public/**/*.md
+
 

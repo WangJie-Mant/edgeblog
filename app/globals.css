@@ -1,4 +1,6 @@
 @import "tailwindcss";
+@import "github-markdown-css/github-markdown-dark.css";
+@import "katex/dist/katex.min.css";
 @plugin "@tailwindcss/typography";
 @plugin "daisyui"{
   themes: dark --default;
@@ -197,6 +199,89 @@ body {
 .prose a {
   text-decoration-color: rgb(255 255 255 / 65%);
   text-underline-offset: 3px;
+}
+
+/* Article typography is scoped independently from the site's UI prose. */
+.markdown-body.blog-markdown {
+  min-width: 0;
+  width: 100%;
+  background: transparent;
+  color: #e2e2e4;
+  font-family: system-ui, -apple-system, "Segoe UI", "Noto Sans SC", sans-serif;
+  font-size: 16px;
+  line-height: 1.85;
+  overflow-wrap: anywhere;
+}
+
+.blog-markdown :is(h1, h2, h3, h4, h5, h6) {
+  color: #fafafa;
+  scroll-margin-top: 32px;
+  line-height: 1.4;
+}
+
+.blog-markdown :is(h1, h2) {
+  border-bottom-color: #343439;
+}
+
+.blog-markdown :is(h2, h3, h4, h5, h6) {
+  margin-top: 1.8em;
+}
+
+.blog-markdown a {
+  color: #e4e4e7;
+  text-decoration-color: #71717a;
+}
+
+.blog-markdown a:hover { color: #fff; text-decoration-color: #fff; }
+.blog-markdown blockquote { color: #bcbcc4; border-left-color: #71717a; }
+.blog-markdown hr { height: 1px; background: #343439; }
+.blog-markdown img { height: auto; border-radius: 8px; background: transparent; }
+
+.blog-markdown pre {
+  max-width: 100%;
+  padding: 20px;
+  border: 1px solid #343439;
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 1.75;
+  overflow-x: auto;
+}
+
+.blog-markdown pre code {
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+.blog-markdown .markdown-table-scroll {
+  max-width: 100%;
+  margin-bottom: 20px;
+  overflow-x: auto;
+}
+
+.blog-markdown .markdown-table-scroll table {
+  display: table;
+  width: 100%;
+  margin-bottom: 0;
+  white-space: nowrap;
+}
+
+.blog-markdown table :is(th, td) { border-color: #343439; padding: 10px 14px; }
+.blog-markdown table tr { background: transparent; border-color: #343439; }
+.blog-markdown table tr:nth-child(2n) { background: #18181b; }
+.blog-markdown .katex-display { max-width: 100%; overflow-x: auto; overflow-y: hidden; padding: 8px 0; }
+.blog-markdown .katex { font-size: 1.1em; }
+.blog-markdown ul { list-style-type: disc; }
+.blog-markdown ol { list-style-type: decimal; }
+.blog-markdown ul ul { list-style-type: circle; }
+.blog-markdown ul ul ul { list-style-type: square; }
+.blog-markdown .task-list-item { list-style-type: none; }
+.blog-markdown .task-list-item input { margin-right: 8px; accent-color: #b5c9b8; }
+.blog-markdown .footnotes { color: #a1a1aa; }
+.blog-markdown :focus-visible { outline: 2px solid #a1a1aa; outline-offset: 4px; }
+
+@media (max-width: 640px) {
+  .markdown-body.blog-markdown { font-size: 15px; line-height: 1.8; }
+  .blog-markdown pre { padding: 14px; font-size: 12px; }
 }
 
 img[src^="/icons/"] {

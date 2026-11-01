@@ -1,17 +1,9 @@
-import ReactMarkdown from "react-markdown";
-import type { Components } from "react-markdown";
-import remarkBreaks from "remark-breaks";
-import remarkGfm from "remark-gfm";
-
 interface CardProps {
   title: string;
   degistion?: string;
   date: string;
   link?: string;
   imageSrc?: string;
-  markdown?: string;
-  markdownComponents?: Components;
-  markdownClassName?: string;
   actions?: React.ReactNode;
   content?: React.ReactNode;
   topRight?: React.ReactNode;
@@ -24,9 +16,6 @@ export default function Card({
   date,
   link,
   imageSrc,
-  markdown,
-  markdownComponents,
-  markdownClassName,
   actions,
   content,
   topRight,
@@ -36,7 +25,7 @@ export default function Card({
   const hasDate = date?.trim().length > 0;
   return (
     <div
-      className={`card bg-base-100 shadow-sm w-[90vw] sm:w-[85vw] lg:w-[70vw] max-w-5xl mx-auto my-4 ${className ?? ""}`}
+      className={`card bg-base-100 shadow-sm min-w-0 w-[90vw] sm:w-[85vw] lg:w-[70vw] max-w-5xl mx-auto my-4 ${className ?? ""}`}
     >
       {imageSrc && (
         <figure className="w-full">
@@ -44,7 +33,7 @@ export default function Card({
         </figure>
       )}
 
-      <div className="card-body relative">
+      <div className="card-body relative min-w-0">
         {topRight ? (
           <div className="absolute right-6 top-6">{topRight}</div>
         ) : null}
@@ -58,15 +47,6 @@ export default function Card({
         ) : null}
         {content ? (
           content
-        ) : markdown ? (
-          <div className={`prose max-w-none ${markdownClassName ?? ""}`}>
-            <ReactMarkdown
-              remarkPlugins={[remarkBreaks, remarkGfm]}
-              components={markdownComponents}
-            >
-              {markdown}
-            </ReactMarkdown>
-          </div>
         ) : (
           <p className="text-sm text-base-content/70">{degistion}</p>
         )}
