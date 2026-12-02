@@ -1,7 +1,7 @@
 import ChatBoard from "@/app/components/Comments/ChatBoard";
 import { getPostDetail } from "@/app/lib/api";
 import Card from "@/app/components/Card/Card";
-import { renderMarkdown } from "@/app/components/Markdown/renderMarkdown";
+import ClientMarkdown from "@/app/components/Markdown/ClientMarkdown";
 
 export default async function AboutPage() {
   let about: Awaited<ReturnType<typeof getPostDetail>> | null = null;
@@ -19,7 +19,7 @@ export default async function AboutPage() {
           degistion={about.digest}
           date={about.date}
           imageSrc={about.image ?? undefined}
-          content={(await renderMarkdown(about.markdown)).content}
+          content={<ClientMarkdown markdown={about.markdown} />}
         />
       ) : (
         <div className="alert alert-error w-[90vw] sm:w-[85vw] lg:w-[70vw] max-w-4xl mx-auto">

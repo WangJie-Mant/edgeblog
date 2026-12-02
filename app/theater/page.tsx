@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import Hls from "hls.js";
+import type Hls from "hls.js";
 import Card from "@/app/components/Card/Card";
 import Link from "next/link";
 
@@ -75,19 +75,24 @@ export default function TheaterPage() {
     const video = videoRef.current;
     if (!video || !media?.hls_url) return;
 
+    let cancelled = false;
     const hlsUrl = new URL(media.hls_url, API_BASE).toString();
 
-    if (Hls.isSupported()) {
-      hlsRef.current?.destroy();
-      const hls = new Hls();
-      hlsRef.current = hls;
-      hls.loadSource(hlsUrl);
-      hls.attachMedia(video);
-    } else {
-      video.src = hlsUrl;
-    }
+    import("hls.js").then(({ default: Hls }) => {
+      if (cancelled) return;
+      if (Hls.isSupported()) {
+        hlsRef.current?.destroy();
+        const hls = new Hls();
+        hlsRef.current = hls;
+        hls.loadSource(hlsUrl);
+        hls.attachMedia(video);
+      } else {
+        video.src = hlsUrl;
+      }
+    });
 
     return () => {
+      cancelled = true;
       hlsRef.current?.destroy();
       hlsRef.current = null;
     };

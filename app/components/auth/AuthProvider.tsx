@@ -133,6 +133,18 @@ function setUserSnapshotCookie(user: AuthUser | null) {
   document.cookie = `${USER_SNAPSHOT_KEY}=${encoded}; Path=/; Max-Age=2592000; SameSite=Lax${secure}`;
 }
 
+function readCookie(name: string): string | null {
+  if (typeof document === "undefined") return null;
+  const prefix = `${name}=`;
+  for (const part of document.cookie.split(";")) {
+    const trimmed = part.trim();
+    if (trimmed.startsWith(prefix)) {
+      return trimmed.slice(prefix.length);
+    }
+  }
+  return null;
+}
+
 export function AuthProvider({
   children,
   initialUser = null,
@@ -202,7 +214,7 @@ export function AuthProvider({
         });
       return;
     }
-    const stored = localStorage.getItem(TOKEN_KEY);
+    const stored = localStorage.getItem(TOKEN_KEY) || readCookie(TOKEN_KEY);
     if (!stored) {
       setLoading(false);
       return;
@@ -214,6 +226,15 @@ export function AuthProvider({
         setUser(JSON.parse(cachedUser) as AuthUser);
       } catch {
         localStorage.removeItem(USER_KEY);
+      }
+    } else {
+      const snapshotCookie = readCookie(USER_SNAPSHOT_KEY);
+      if (snapshotCookie) {
+        try {
+          setUser(JSON.parse(decodeURIComponent(snapshotCookie)) as AuthUser);
+        } catch {
+          // ignore malformed cookie snapshot
+        }
       }
     }
     fetchMe(stored)
