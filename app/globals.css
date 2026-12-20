@@ -443,6 +443,7 @@ body:has(.weave-home) .site-footer {
 .weave-home-links-visible a:nth-child(2) { transition-delay: 90ms; }
 .weave-home-links-visible a:nth-child(3) { transition-delay: 180ms; }
 .weave-home-links-visible a:nth-child(4) { transition-delay: 270ms; }
+.weave-home-links-visible a:nth-child(5) { transition-delay: 360ms; }
 .weave-home-links a:hover { transform: translateY(-3px) scale(1.04); background: rgb(255 255 255 / 12%); }
 .weave-home-links a:first-child:hover { background: #fff; }
 .weave-home-links a:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }

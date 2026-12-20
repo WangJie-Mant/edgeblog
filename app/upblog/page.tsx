@@ -1,5 +1,6 @@
 "use client";
 
+import MomentComposer from "./MomentComposer";
 import { useEffect, useMemo, useState } from "react";
 
 type MeResponse = {
@@ -473,8 +474,11 @@ export default function DashboardPage() {
           {/* Tab Navigation */}
           <div role="tablist" className="tabs tabs-box mb-4">
             <a role="tab" className={"tab" + (activeTab === "blogs" ? " tab-active" : "")} onClick={() => setActiveTab("blogs")}>📝 博客管理</a>
+            <button role="tab" aria-selected={activeTab === "moments"} className={"tab" + (activeTab === "moments" ? " tab-active" : "")} onClick={() => setActiveTab("moments")}>日常</button>
             <a role="tab" className={"tab" + (activeTab === "history" ? " tab-active" : "")} onClick={() => setActiveTab("history")}>🏗️ 建设历史</a>
           </div>
+
+          {activeTab === "moments" && token && <MomentComposer token={token} />}
 
           {/* Tab: Blogs */}
           {activeTab === "blogs" && (

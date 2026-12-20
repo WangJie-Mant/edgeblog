@@ -118,3 +118,16 @@ export async function getCreeperStatus(): Promise<CreeperStatus> {
 export async function getTutorialDetail(key: string): Promise<Tutorial> {
   return fetchJson(`/api/tutorial/${encodeURIComponent(key)}`);
 }
+
+export type Moment = {
+  id: number;
+  created_at: string;
+  content: string;
+  images: string[];
+};
+
+export function getMoments(before?: number) {
+  return fetchJson<{ items: Moment[]; more: boolean }>(
+    before ? `/api/moments?before=${before}` : "/api/moments",
+  );
+}

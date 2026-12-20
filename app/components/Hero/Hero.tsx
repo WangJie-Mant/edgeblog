@@ -33,6 +33,7 @@ function readServerSkipAnimation(): null {
 
 const links = [
   { label: "博客", href: "/blog" },
+  { label: "日常", href: "/moments" },
   { label: "介绍", href: "/about" },
   { label: "留言板", href: "/commentboard" },
   { label: "建设历史", href: "/gitversions" },
