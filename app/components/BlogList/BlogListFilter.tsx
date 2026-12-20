@@ -12,7 +12,7 @@ type TagOption = {
 type BlogListFilterProps = {
   basePath: string;
   options: TagOption[];
-  selectedTag?: string | null;
+  selectedTag: string | null;
 };
 
 export default function BlogListFilter({
@@ -22,12 +22,10 @@ export default function BlogListFilter({
 }: BlogListFilterProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const activeTag = selectedTag ?? "all";
-
   const handleSelect = useCallback(
-    (nextTag: string) => {
+    (nextTag: string | null) => {
       const params = new URLSearchParams(searchParams?.toString());
-      if (nextTag === "all") {
+      if (nextTag === null) {
         params.delete("tag");
       } else {
         params.set("tag", nextTag);
@@ -45,8 +43,8 @@ export default function BlogListFilter({
         <input
           type="checkbox"
           className="checkbox checkbox-sm"
-          checked={activeTag === "all"}
-          onChange={() => handleSelect("all")}
+          checked={selectedTag === null}
+          onChange={() => handleSelect(null)}
           aria-label="Filter all posts"
         />
         <span>ALL</span>
@@ -59,7 +57,7 @@ export default function BlogListFilter({
           <input
             type="checkbox"
             className="checkbox checkbox-sm"
-            checked={activeTag === option.key}
+            checked={selectedTag === option.key}
             onChange={() => handleSelect(option.key)}
             aria-label={`Filter ${option.label}`}
           />

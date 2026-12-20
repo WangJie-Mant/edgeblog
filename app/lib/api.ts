@@ -92,6 +92,21 @@ export async function getPostList(
   return fetchJson(`/api/posts?${q.toString()}`);
 }
 
+export async function getAllPostSummaries(): Promise<PostSummary[]> {
+  const { items, total, page_size } = await getPostList(1, 50);
+  const posts = new Map(items.map((post) => [post.id, post]));
+  const totalPages = Math.ceil(total / page_size);
+
+  for (let page = 2; page <= totalPages; page++) {
+    const { items } = await getPostList(page, page_size);
+    for (const post of items) {
+      posts.set(post.id, post);
+    }
+  }
+
+  return [...posts.values()];
+}
+
 export async function getPostDetail(id: string): Promise<PostDetail> {
   return fetchJson(`/api/posts/${encodeURIComponent(id)}`);
 }

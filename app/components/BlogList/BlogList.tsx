@@ -1,13 +1,11 @@
 import Link from "next/link";
 import Card from "@/app/components/Card/Card";
-import { getPostList, type PostSummary } from "@/app/lib/api";
+import { getAllPostSummaries, type PostSummary } from "@/app/lib/api";
 import UserGroupTag from "../Tag/UserGroupTag";
 import BlogListFilter from "./BlogListFilter";
 
-type BlogTagKey = "nichichou" | "popsc" | "tools" | "anime";
-
 type BlogTagMeta = {
-  key: BlogTagKey;
+  key: string;
   label: string;
   color:
     | "primary"
@@ -26,7 +24,7 @@ const BLOG_TAGS: BlogTagMeta[] = [
   { key: "anime", label: "动画 | Anime", color: "warning" },
 ];
 
-const TAG_ALIAS: Record<string, BlogTagKey> = {
+const TAG_ALIAS = new Map(Object.entries({
   nichichou: "nichichou",
   日常: "nichichou",
   "日常|nichichou": "nichichou",
@@ -39,23 +37,13 @@ const TAG_ALIAS: Record<string, BlogTagKey> = {
   anime: "anime",
   动画: "anime",
   "动画|anime": "anime",
-};
+}));
 
 const BLOG_TAG_MAP = new Map(BLOG_TAGS.map((tag) => [tag.key, tag]));
 
-function normalizeTagKey(input?: string | null): BlogTagKey | null {
-  if (!input) return null;
-  const normalized = input.replace(/\s+/g, "").toLowerCase();
-  return TAG_ALIAS[normalized] ?? null;
-}
-
-function resolvePostTag(tags: string[] | null | undefined): BlogTagKey | null {
-  if (!tags || tags.length === 0) return null;
-  for (const tag of tags) {
-    const key = normalizeTagKey(tag);
-    if (key) return key;
-  }
-  return null;
+function normalizeTagKey(label: string): string {
+  const normalized = label.trim().toLowerCase();
+  return TAG_ALIAS.get(normalized.replace(/\s+/g, "")) ?? normalized;
 }
 
 type Props = {
@@ -72,52 +60,55 @@ export default async function BlogList({
   const pageSize = 8;
 
   let items: PostSummary[] = [];
-  let currentPage = page;
-  let total = 0;
-  let page_size = pageSize;
 
   try {
-    const result = await getPostList(page, pageSize);
-    items = result.items;
-    currentPage = result.page;
-    total = result.total;
-    page_size = result.page_size;
+    items = await getAllPostSummaries();
   } catch (error) {
     console.error(
       "[BlogList] Error fetching posts:",
       error instanceof Error ? error.message : String(error),
     );
-    // Return empty state instead of crashing
-    items = [];
-    total = 0;
-    currentPage = page;
-    page_size = pageSize;
   }
 
-  const totalPages = Math.max(1, Math.ceil(total / page_size));
-  const selectedKey = normalizeTagKey(selectedTag);
-  const tagCounts = BLOG_TAGS.reduce(
-    (acc, tag) => {
-      acc[tag.key] = 0;
-      return acc;
-    },
-    {} as Record<BlogTagKey, number>,
+  const tagOptions = new Map(
+    BLOG_TAGS.map(({ key, label }) => [key, { key, label, count: 0 }]),
   );
 
-  for (const blog of items) {
-    const key = resolvePostTag(blog.tags);
-    if (key) tagCounts[key] += 1;
-  }
+  const taggedPosts = items.map((blog) => {
+    const keys = new Set<string>();
+    for (const tag of Array.isArray(blog.tags) ? blog.tags : []) {
+      if (typeof tag !== "string") continue;
+      const label = tag.trim();
+      const key = normalizeTagKey(label);
+      if (!key || keys.has(key)) continue;
 
+      keys.add(key);
+      const option = tagOptions.get(key);
+      if (option) {
+        option.count++;
+      } else {
+        tagOptions.set(key, { key, label, count: 1 });
+      }
+    }
+    return { blog, keys };
+  });
+
+  const requestedKey = normalizeTagKey(selectedTag ?? "");
+  const selectedKey = tagOptions.has(requestedKey) ? requestedKey : null;
   const filteredItems = selectedKey
-    ? items.filter((blog) => resolvePostTag(blog.tags) === selectedKey)
-    : items;
+    ? taggedPosts.filter(({ keys }) => keys.has(selectedKey))
+    : taggedPosts;
 
-  const timelineItems = [...filteredItems]
+  const totalPages = Math.max(1, Math.ceil(filteredItems.length / pageSize));
+  const currentPage = Math.min(Math.max(page, 1), totalPages);
+  const offset = (currentPage - 1) * pageSize;
+  const pageItems = filteredItems.slice(offset, offset + pageSize);
+
+  const timelineItems = pageItems.map(({ blog }) => blog)
     .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
     .slice(0, 3);
-  const showTimelineEllipsis = filteredItems.length > 3;
-  const tagQuery = selectedKey ? `&tag=${selectedKey}` : "";
+  const showTimelineEllipsis = pageItems.length > 3;
+  const tagQuery = selectedKey ? `&tag=${encodeURIComponent(selectedKey)}` : "";
 
   return (
     <div className="flex flex-col gap-4">
@@ -130,12 +121,8 @@ export default async function BlogList({
             content={
               <BlogListFilter
                 basePath={basePath}
-                selectedTag={selectedKey ?? "all"}
-                options={BLOG_TAGS.map((tag) => ({
-                  key: tag.key,
-                  label: tag.label,
-                  count: tagCounts[tag.key],
-                }))}
+                selectedTag={selectedKey}
+                options={[...tagOptions.values()]}
               />
             }
           />
@@ -208,8 +195,8 @@ export default async function BlogList({
         </aside>
 
         <div className="space-y-4 flex-1">
-          {filteredItems.map((blog) => {
-            const tagKey = resolvePostTag(blog.tags);
+          {pageItems.map(({ blog, keys }) => {
+            const tagKey = [...keys].find((key) => BLOG_TAG_MAP.has(key));
             const tagMeta = tagKey ? BLOG_TAG_MAP.get(tagKey) : null;
             const authorLabel = blog.author?.trim();
             const authorTag = authorLabel ? (

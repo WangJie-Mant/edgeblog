@@ -61,3 +61,7 @@ next-env.d.ts
 !public/**/*.md
 
 
+# Intentional skill distribution sources and maintainer documentation.
+!skill-packages/**/*.md
+!docs/skill-distribution.md
+!docs/autobangumi-blog-snippet.md
