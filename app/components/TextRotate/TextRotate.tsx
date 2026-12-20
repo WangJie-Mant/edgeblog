@@ -4,7 +4,7 @@ export default function TextRotate() {
       <span className="justify-items-center">
         <span>👋你好</span>
         <span>这里是</span>
-        <span>🥰N4gasaki</span>
+        <span>🥰Nagasaki</span>
       </span>
     </span>
   );

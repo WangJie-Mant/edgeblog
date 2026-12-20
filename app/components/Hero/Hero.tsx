@@ -145,8 +145,8 @@ export default function Hero() {
   );
 
   return (
-    <section className="weave-home" aria-label="N4gasaki 首页">
-      <h1 className="sr-only">N4gasaki</h1>
+    <section className="weave-home" aria-label="Nagasaki 首页">
+      <h1 className="sr-only">Nagasaki</h1>
       {skipAnimation !== null && <HeroContent skipAnimation={skipAnimation} />}
     </section>
   );

@@ -1,3 +1,4 @@
+import MomentGallery from "./MomentGallery";
 import Link from "next/link";
 import { getMoments } from "../lib/api";
 
@@ -20,8 +21,7 @@ export default async function MomentsPage({
 
   return (
     <section className="mx-auto max-w-2xl px-6 pt-8 pb-20">
-      <h1 className="text-3xl font-bold">日常</h1>
-      <p className="mt-2 mb-10 text-base-content/60">没写成博客的片刻。</p>
+      <h1 className="mb-10 text-3xl font-bold">日常</h1>
       {!items.length && <p className="py-10 text-base-content/60">这里还没有日常。</p>}
       <ol className="ml-1 border-l border-base-content/20">
         {items.map(item => (
@@ -31,18 +31,7 @@ export default async function MomentsPage({
               {dateFormat.format(new Date(item.created_at))}
             </time>
             {item.content && <p className="mt-3 leading-8 whitespace-pre-wrap [overflow-wrap:anywhere]">{item.content}</p>}
-            {!!item.images.length && (
-              <div className={item.images.length === 1 ? "mt-4" : "mt-4 grid grid-cols-2 gap-2"}>
-                {item.images.map((src, index) => (
-                  <a key={src} href={src} target="_blank" rel="noopener noreferrer" className="block overflow-hidden rounded-xl transition-opacity hover:opacity-80">
-                    {/* R2 serves the original image directly on the Worker route. */}
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img loading="lazy" src={src} alt={`日常配图 ${index + 1}`}
-                      className={item.images.length === 1 ? "max-h-[70vh] rounded-xl" : "aspect-square w-full object-cover"} />
-                  </a>
-                ))}
-              </div>
-            )}
+            {!!item.images.length && <MomentGallery images={item.images} />}
           </li>
         ))}
       </ol>

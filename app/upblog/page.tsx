@@ -422,7 +422,7 @@ export default function DashboardPage() {
         <section className="mx-auto max-w-md card bg-base-100 shadow-xl">
           <div className="card-body">
             <h1 className="card-title text-2xl">Dashboard</h1>
-            <p className="text-sm opacity-70">N4Gasaki 管理后台 · 仅限管理员</p>
+            <p className="text-sm opacity-70">Nagasaki 管理后台 · 仅限管理员</p>
             {error && <div className="alert alert-error"><span>{error}</span></div>}
             <div className="form-control">
               <label className="label"><span className="label-text">管理员邮箱</span></label>

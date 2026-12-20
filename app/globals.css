@@ -457,3 +457,7 @@ body:has(.weave-home) .site-footer {
 @media (prefers-reduced-motion: reduce) {
   .weave-home-links a { transition-duration: 0ms; }
 }
+
+html:has(dialog.moment-preview[open]) {
+  overflow: hidden;
+}
